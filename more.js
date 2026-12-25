@@ -1,10 +1,7 @@
-let mixed = false,
-  dailySet = [],
-  kunits = [],
+let kunits = [],
   kc = 0,
   kwrong = [],
   busy = false,
-  ktest = false,
   kscope = 0,
   kstatus = 0,
   kquery = "",
@@ -106,17 +103,6 @@ function wordsHome() {
     `<div class="navmini">${B("Accueil", "go(0)", "link")}${B("Lexique", "go(2)", "link")}</div><h1>Japonais business</h1><p>Choisis un domaine pour travailler sa lecture en kana ou sa traduction.</p><div class="filters">${B("Quiz de lecture", "start(-4,1)", "primary")}${B("Quiz de sens", "start(-4,2)")}</div>${cards(true)}`,
   );
 }
-function daily() {
-  let nd = kDue().length,
-    wd = data.filter(due).length;
-  let n = Math.min(8, Math.max(2, 5 + Math.min(3, nd) - Math.min(3, wd)));
-  dailySet = selectK(
-    kanjis.map((_, i) => i),
-    n,
-  );
-  mixed = true;
-  start(-1, 0, 10 - dailySet.length);
-}
 function selectK(ids, n = 10, all = false) {
   let picks = ids.flatMap((i) =>
     kanjis[i][6].flatMap((r, j) =>
@@ -137,7 +123,6 @@ function selectK(ids, n = 10, all = false) {
 const opt = (label, value, on) =>
   `<option value="${esc(value)}" ${on ? "selected" : ""}>${label}</option>`;
 function kHome(reset = false, stay = false) {
-  mixed = false;
   if (reset) {
     kscope = kstatus = 0;
     kquery = "";
@@ -255,13 +240,12 @@ function detail(i) {
    })
    .join("")}${method()}</div>`);
 }
-function kStart(items, hybrid = false) {
+function kStart(items) {
   if (!items.length) return alert("Aucun kanji dans cette sélection.");
   nav(1);
   kunits = items;
   kc = 0;
   kwrong = [];
-  ktest = hybrid;
   kQuestion();
 }
 function kQuestion() {
@@ -271,7 +255,14 @@ function kQuestion() {
     r = x[6][j],
     q = rec(i, j),
     h = q.turn % r[2].length;
-  show(`<div class="study"><div class="row"><b>Kanjis · ${kc + 1} / ${kunits.length}</b>${B("Quitter", "go(0)", "link")}</div>${bar(kc, kunits.length)}
+  // Une lecture jamais vue est présentée avant d’être demandée.
+  if (!q.due && !P.met["k" + keyR(i, j)]) {
+    P.met["k" + keyR(i, j)] = 1;
+    return show(
+      `<div class="study"><div class="row"><b>Nouvelle lecture · ${kc + 1} / ${kunits.length}</b>${B("Quitter", "go(1)", "link")}</div>${bar(kc, kunits.length)}<div class="box"><div class="question">${jp(x[0])}<p>${esc(x[1])}</p></div><b>Dans ce mot, il se lit ${r[0]}.</b>${sample(i, j, h)}${B("Interroge-moi", "kQuestion()", "primary full")}</div></div>`,
+    );
+  }
+  show(`<div class="study"><div class="row"><b>Kanjis · ${kc + 1} / ${kunits.length}</b>${B("Quitter", "go(1)", "link")}</div>${bar(kc, kunits.length)}
  <div class="box"><div class="row"><span class="tag">Lecture en contexte</span><span>${dots(q.n)}</span></div><div class="question">${jp(x[0])}</div>
  <b>Lis en kana toute la partie surlignée.</b>${sample(i, j, h, true)}<form onsubmit="event.preventDefault();kCheck($('read').value)"><input id="read" placeholder="ひらがな" lang="ja" class="full" autocomplete="off"><div class="row section" id="kbuttons">${B("Je ne sais pas", "event.preventDefault();kCheck(null)", "link")}<button class="primary">Vérifier</button></div></form><div id="kback" aria-live="polite"></div></div></div>`);
 }
@@ -324,6 +315,7 @@ function kCheck(val) {
       q.due = Date.now() + [0, 1, 3, 7, 30, 60][q.n] * 86400000;
     }
     state.days[today()] = (state.days[today()] || 0) + 1;
+    practiceXP(ok);
   } else {
     kwrong.push([i, j]);
   }
@@ -336,12 +328,11 @@ function kCheck(val) {
 function kNext() {
   if (++kc < kunits.length) return kQuestion();
   show(
-    `<div class="study box"><div class="tag">${ktest ? "Séance du jour" : "Kanjis"}</div><h2>${kc - kwrong.length} / ${kc} lectures ciblées</h2>${ktest ? "<p>Vocabulaire · " + (k - wrong.length) + " / " + k + "</p>" : ""}<p>Les prochaines révisions sont enregistrées.</p>${ktest ? wrong.map((o) => "<p>" + o.a[0] + " · " + o.a[1] + " · " + o.a[2] + "</p>").join("") : ""}${kwrong.map(([i, j]) => B(kanjis[i][0] + " · " + kanjis[i][6][j][0], "detail(" + i + ")", "link")).join("")}<div class="filters">${kwrong.length ? B("Reprendre les lectures", "kStart(kwrong)", "primary") : ""}${B("Kanjis", "kHome()")}${B("Accueil", "go(0)")}</div></div>`,
+    `<div class="study box"><div class="tag">Kanjis</div><h2>${kc - kwrong.length} / ${kc} lectures ciblées</h2><p>Les prochaines révisions sont enregistrées.</p>${kwrong.map(([i, j]) => B(kanjis[i][0] + " · " + kanjis[i][6][j][0], "detail(" + i + ")", "link")).join("")}<div class="filters">${kwrong.length ? B("Reprendre les lectures", "kStart(kwrong)", "primary") : ""}${B("Kanjis", "kHome()")}${B("Accueil", "go(0)")}</div></div>`,
   );
 }
 const groupG = [...new Set(grammar.map((g) => g[0]))];
 function gHome(reset = false) {
-  mixed = false;
   if (reset) {
     gscope = "";
     gquery = "";
@@ -384,8 +375,14 @@ function gStart() {
 }
 function gQuestion() {
   let i = gset[gi],
-    g = grammar[i],
-    a = shuffle(
+    g = grammar[i];
+  if (!gr[i] && !P.met["g" + i]) {
+    P.met["g" + i] = 1;
+    return show(
+      `<div class="study"><div class="row"><b>Nouvelle formule · ${gi + 1} / ${gset.length}</b>${B("Quitter", "gHome()", "link")}</div>${bar(gi, gset.length)}<div class="box"><div class="question">${jp(g[1])}</div><b>${g[2]}</b>${fullSentence(g[3])}<div class="learn"><p>${g[4]}</p></div><div class="row">${B(icon(10) + "Écouter", "speak(grammar[" + i + "][3],this)")}${B("Interroge-moi", "gQuestion()", "primary")}</div></div></div>`,
+    );
+  }
+  let     a = shuffle(
       grammar.flatMap((x, j) =>
         j !== i &&
         (i < 76
@@ -410,6 +407,7 @@ function gCheck(j, el) {
   ghit += +ok;
   gr[i] = { pass: ok };
   state.days[today()] = (state.days[today()] || 0) + 1;
+  practiceXP(ok);
   save();
   document.querySelectorAll("#gbuttons button").forEach((b) => {
     b.disabled = true;
@@ -434,4 +432,3 @@ function gNext() {
       )}<div class="filters">${B("Retour aux leçons", "gHome()", "primary")}${B("Accueil", "go(0)")}</div></div>`,
   );
 }
-go(0);

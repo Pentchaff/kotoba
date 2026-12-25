@@ -37,6 +37,11 @@ function packFor(n) {
   if (audioCache.size > 7) audioCache.delete(audioCache.keys().next().value);
   return p;
 }
+// Un bouton « data-quiet » garde son contenu : seul son style indique la lecture.
+function setLabel(v, html) {
+  if (v.button.dataset.quiet === undefined) v.button.innerHTML = html;
+  else v.button.classList.toggle("playing", html !== v.label);
+}
 function silence() {
   batch++;
   if (!live) return;
@@ -48,7 +53,7 @@ function silence() {
     } catch {}
   }
   if (v.tts) window.speechSynthesis?.cancel();
-  v.button.innerHTML = v.label;
+  setLabel(v, v.label);
   v.button.removeAttribute("aria-busy");
 }
 function fallback(s, v) {
@@ -59,6 +64,10 @@ function fallback(s, v) {
   const fail = () => {
     if (v !== live) return;
     end();
+    if (v.button.dataset.quiet !== undefined) {
+      v.button.classList.add("noSound");
+      return;
+    }
     let msg = document.createElement("div");
     msg.className = "playError";
     msg.setAttribute("role", "alert");
@@ -77,7 +86,7 @@ function fallback(s, v) {
     utter.onend = end;
     utter.onerror = fail;
     v.tts = utter;
-    v.button.innerHTML = icon(10) + " Arrêter";
+    setLabel(v, icon(10) + " Arrêter");
     speechSynthesis.speak(utter);
   } catch {
     fail();
@@ -90,7 +99,7 @@ async function speak(s, button) {
   if (stop) return;
   document.querySelectorAll(".playError").forEach((el) => el.remove());
   const v = (live = { button, label: button.innerHTML, seq: batch });
-  button.innerHTML = icon(10) + " Chargement…";
+  setLabel(v, icon(10) + " Chargement…");
   button.setAttribute("aria-busy", "true");
   try {
     try {
@@ -118,7 +127,7 @@ async function speak(s, button) {
     src.onended = () => {
       if (v === live) silence();
     };
-    button.innerHTML = icon(10) + " Arrêter";
+    setLabel(v, icon(10) + " Arrêter");
     button.removeAttribute("aria-busy");
     src.start();
   } catch {

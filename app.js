@@ -44,6 +44,7 @@ function save() {
     alert("Sauvegarde locale indisponible.");
   }
 }
+const delays = [1 / 144, 1, 3, 7, 14, 30, 60]; // jours avant la prochaine révision
 const today = () => new Date().toLocaleDateString("sv-SE"),
   record = (i) => state.log[i] || { level: 0, n: 0, ok: 0 },
   due = (o) => record(o.i).next <= Date.now(),
@@ -109,16 +110,16 @@ const cases = [
 ];
 function nav(p = page) {
   page = p;
-  $("tabs").innerHTML = ["Accueil", "Entraînement", "Lexique", "Progression"]
+  $("tabs").innerHTML = ["Parcours", "S’entraîner", "Lexique", "Progression"]
     .map((x, i) => B(icon(i) + x, "go(" + i + ")", i === p ? "on" : ""))
     .join("");
+  hud();
 }
 function show(html) {
   $("app").innerHTML = html;
   window.scrollTo(0, 0);
 }
 function go(p) {
-  mixed = false;
   nav(p);
   [home, setup, library, stats][p]();
 }
@@ -139,13 +140,6 @@ function cards(onlyWords = false) {
       .join("") +
     "</div>"
   );
-}
-function home() {
-  let n = state.days[today()] || 0,
-    d = data.filter(due).length + kDue().length;
-  show(`<div class="row"><h1>Bonjour !</h1><div class="flex goal"><div class="ring" style="background:conic-gradient(#277565 ${Math.min(n * 10, 100)}%,#e3e9e4 0)"></div><div><b>${n} / 10</b><div class="muted">Objectif du jour</div></div></div></div>
-<section class="hero"><div class="tag flex">${icon(11)} Programme du jour</div><h2>${n >= 10 ? "Séance bonus" : "Séance du jour"}</h2><p>10 questions &nbsp;·&nbsp; 5 min &nbsp;·&nbsp; ${d ? d + " à revoir" : "Tous les thèmes"}</p>${B(icon(9) + "Commencer la séance", "daily()", "primary")}</section>
-${portals()}<div class="row"><h2>Vocabulaire par thème</h2>${B("Personnaliser", "go(1)", "link")}</div>${cards()}<h2>En situation</h2>${caseList()}`);
 }
 function caseList() {
   return (
@@ -239,8 +233,9 @@ function mark(i, b) {
 }
 function question() {
   locked = false;
-  let { i, t, m, a } = queue[k],
-    idx = m === 2 ? 2 : 0;
+  let { i, t, m, a } = queue[k];
+  if (!P.met["w" + i]) return discover(i);
+  let idx = m === 2 ? 2 : 0;
   let opts = shuffle([
     a[idx],
     ...(m === 3 && a[4]
@@ -250,8 +245,25 @@ function question() {
           .map((o) => o.a[idx])),
   ]);
   show(
-    `<div class="study"><div class="row"><b>${topics[t]} · ${k + 1} / ${queue.length}</b>${B("Quitter", "go(0)", "link")}</div>${bar(k, queue.length)}<div class="box"><div class="row"><div class="tag">${modes[m]}</div>${star(i)}</div><div class="question">${m === 3 ? a[2] : jp(a[0])}</div><div class="answers" id="answers">${m === 1 ? `<form onsubmit="event.preventDefault();answer($('kana').value)"><input class="full" id="kana" lang="ja" placeholder="ひらがな" autocomplete="off"><p></p><button class="primary full">Vérifier</button></form>${B("Je ne sais pas", "answer(null)", "link")}` : opts.map((x) => B(x, "answer(this.textContent,this)", m === 3 ? "jp" : "")).join("")}</div><div id="feedback" aria-live="polite"></div></div></div>`,
+    `<div class="study"><div class="row"><b>${topics[t]} · ${k + 1} / ${queue.length}</b>${B("Quitter", "go(1)", "link")}</div>${bar(k, queue.length)}<div class="box"><div class="row"><div class="tag">${modes[m]}</div>${star(i)}</div><div class="question">${m === 3 ? a[2] : jp(a[0])}</div><div class="answers" id="answers">${m === 1 ? `<form onsubmit="event.preventDefault();answer($('kana').value)"><input class="full" id="kana" lang="ja" placeholder="ひらがな" autocomplete="off"><p></p><button class="primary full">Vérifier</button></form>${B("Je ne sais pas", "answer(null)", "link")}` : opts.map((x) => B(x, "answer(this.textContent,this)", m === 3 ? "jp" : "")).join("")}</div><div id="feedback" aria-live="polite"></div></div></div>`,
   );
+}
+// Un mot jamais présenté est montré avant d’être demandé.
+function discover(i) {
+  let { a } = data[i],
+    ex = item("w" + i).ex;
+  show(
+    `<div class="study"><div class="row"><b>Nouveau mot · ${k + 1} / ${queue.length}</b>${B("Quitter", "go(1)", "link")}</div>${bar(k, queue.length)}<div class="box"><div class="question">${rb(item("w" + i))}<p>${capital(a[2])}</p></div>${ex ? fullSentence(ex) : ""}${related(a[0])}<div class="row">${B(icon(10) + "Écouter", "speak(queue[k].a[0],this)")}${B("Interroge-moi", "P.met['w" + i + "']=1;question()", "primary")}</div></div></div>`,
+  );
+}
+function guessed(b) {
+  let r = record(queue[k].i);
+  r.ok--;
+  r.level = 0;
+  r.next = Date.now() + delays[0] * 86400000;
+  wrong.push(queue[k]);
+  save();
+  b.replaceWith("C’est noté, ce mot reviendra dans 10 minutes.");
 }
 const normalize = (s) =>
   s
@@ -285,9 +297,10 @@ function answer(v, b) {
   r.n++;
   r.ok += +ok;
   r.level = ok ? Math.min(6, r.level + 1) : 0;
-  r.next = Date.now() + [1 / 144, 1, 3, 7, 14, 30, 60][r.level] * 86400000;
+  r.next = Date.now() + delays[r.level] * 86400000;
   state.log[i] = r;
   state.days[today()] = (state.days[today()] || 0) + 1;
+  practiceXP(ok);
   save();
   document.querySelectorAll("#answers button,#answers input").forEach((el) => {
     el.disabled = true;
@@ -295,15 +308,11 @@ function answer(v, b) {
   });
   if (b && !ok) b.classList.add("bad");
   $("feedback").innerHTML =
-    `<div class="notice ${ok ? "good" : "bad"}"><b>${ok ? "Bonne réponse !" : "À revoir"}</b><div>${jp(a[0])} · ${a[1]}</div>${a[2]}<hr style="border:0;border-top:1px solid #0002">${a[3] ? fullSentence(a[3]) : related(a[0])}${a[5] ? "<p>" + a[5] + "</p>" : ""}</div><div class="row">${B(icon(10) + "Écouter", "speak(queue[k].a[3]||queue[k].a[0],this)")}${B(k === queue.length - 1 ? "Voir le bilan" : "Continuer", "next()", "primary")}</div>`;
+    `<div class="notice ${ok ? "good" : "bad"}"><b>${ok ? "Bonne réponse !" : "À revoir"}</b><div>${jp(a[0])} · ${a[1]}</div>${a[2]}<hr style="border:0;border-top:1px solid #0002">${a[3] ? fullSentence(a[3]) : related(a[0])}${a[5] ? "<p>" + a[5] + "</p>" : ""}</div><div class="row">${B(icon(10) + "Écouter", "speak(queue[k].a[3]||queue[k].a[0],this)")}${B(k === queue.length - 1 ? "Voir le bilan" : "Continuer", "next()", "primary")}</div>${ok && m !== 1 ? B("J’ai deviné, à revoir", "guessed(this)", "link") : ""}`;
   $("feedback").scrollIntoView({ block: "nearest" });
 }
 function next() {
   if (++k < queue.length) return question();
-  if (mixed) {
-    mixed = false;
-    return kStart(dailySet, true);
-  }
   show(
     `<div class="study box"><div class="tag">Bilan de séance</div><h2 class="big">${k - wrong.length} / ${k}</h2><p>${wrong.length ? "Les erreurs reviennent dans 10 minutes. Tu peux aussi les reprendre maintenant." : "Excellent travail ! Les prochaines révisions sont planifiées."}</p>${wrong.map(({ a }) => "<p>" + jp(a[0]) + " · " + a[1] + " · " + a[2] + "</p>").join("")}<div class="flex wrap">${wrong.length ? B("Reprendre mes erreurs", "queue=wrong;wrong=[];k=0;question()", "primary") : ""}${B("Accueil", "go(0)")}</div></div>`,
   );
@@ -348,7 +357,7 @@ function stats() {
     ok = a.reduce((x, r) => x + r.ok, 0),
     d = data.filter(due).length;
   show(
-    `<h1>Progression</h1>${portals()}<h2>Vocabulaire et situations</h2><div class="grid foot">${[
+    `<h1>Progression</h1>${gameStats()}${portals()}<h2>Vocabulaire et situations</h2><div class="grid foot">${[
       [a.length + "/" + data.length, "Fiches étudiées"],
       [
         n ? Math.round((ok / n) * 100) + " %" : "—",

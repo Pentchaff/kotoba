@@ -22,9 +22,11 @@ Pour GitHub Pages, la source à sélectionner dans **Settings → Pages** est **
 
 | Fichiers | Contenu |
 | --- | --- |
-| `index.html`, `more.css`, `land.svg` | Structure, styles et illustration. Le CSS principal est dans la balise `style` du HTML. |
-| `app.js` | Accueil, exercices, lexique, mises en situation et sauvegarde locale |
-| `more.js` | Parcours, questions de lecture et révisions espacées |
+| `index.html`, `more.css` | Structure et styles. Le CSS principal est dans la balise `style` du HTML. |
+| `path.js`, `path.css` | Parcours, leçons, bilans, révisions, série, XP, quêtes et boutique |
+| `path-data.js` | Programme des sections et phrases d’exemple du parcours |
+| `app.js` | Exercices libres, lexique, mises en situation et sauvegarde locale |
+| `more.js` | Kanjis, keigo, questions de lecture et révisions espacées |
 | `data.js`, `biz.js` | Fiches initiales et vocabulaire métier |
 | `kanjis.js`, `priority.js`, `glosses.js` | Lectures, priorités et sens des mots |
 | `grammar.js` | Exercices de keigo et explications |
@@ -34,6 +36,12 @@ Pour GitHub Pages, la source à sélectionner dans **Settings → Pages** est **
 Pour corriger une traduction, cherchez la phrase japonaise dans la section `sentences` de `sentences.js`. Les deux premières valeurs sont la lecture et la traduction. Conservez les champs d’attribution. Si le texte japonais change, vérifiez aussi les références dans les exercices et la section `tracks`. Chaque entrée audio indique le numéro de fichier, la position de départ en octets et la longueur en octets. Réencoder un fichier MP3 invalide ces positions.
 
 Pour ajouter un mot, ajoutez une ligne à la fin de `biz.js` avec le thème existant, le mot japonais, sa lecture en hiragana et le sens français. Gardez l’ordre des anciennes entrées, car la progression utilise des indices. Une entrée sans enregistrement utilise la synthèse vocale du navigateur si une voix japonaise est disponible.
+
+## Parcours
+
+Une leçon présente 4 mots (kanji, lecture, sens, phrase), puis les demande sous plusieurs formes. Un mot raté revient jusqu’à la bonne réponse. « J’ai deviné » le remet aussi en jeu. Un bilan de 3 erreurs au plus ouvre l’unité suivante et peut être tenté d’avance.
+
+Pour ajouter une unité, ajoutez-la à la fin d’une section dans `curriculum` (`path-data.js`). La progression est enregistrée par position : ne réordonnez pas les sections ni les unités existantes. Les mots absents de `curriculum` rejoignent les sections spécialisées selon leur thème.
 
 ## Progression
 

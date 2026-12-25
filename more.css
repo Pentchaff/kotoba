@@ -281,9 +281,6 @@ details p {
   .navmini button {
     font-size: 14px;
   }
-  .hero:before {
-    background-size: auto 55%;
-  }
 }
 .trio {
   margin: 14px 0;

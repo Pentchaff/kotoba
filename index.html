@@ -2,7 +2,7 @@
 <html lang="fr">
   <meta charset="utf-8" /><meta
     name="viewport"
-    content="width=device-width, initial-scale=1"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
   /><title>Kotoba · Japonais des affaires</title>
   <style>
     * {
@@ -102,14 +102,6 @@
       width: 20px;
       flex: none;
     }
-    .user {
-      margin-left: auto;
-      border-radius: 100%;
-      background: #e0efea;
-      padding: 13px;
-      font-weight: bold;
-      font-size: 14px;
-    }
     main {
       padding-top: 38px;
       padding-bottom: 100px;
@@ -148,32 +140,11 @@
     small {
       font-size: 14px;
     }
-    .hero {
-      background: #e2efe7;
-      isolation: isolate;
-      position: relative;
-      border-radius: 23px;
-      overflow: hidden;
-      padding: 36px 40px;
-      margin-top: 24px;
-    }
-    .hero:before {
-      content: "";
-      z-index: -1;
-      position: absolute;
-      inset: 0;
-      background: url(land.svg) right bottom / auto 100% no-repeat;
-      mask-image: linear-gradient(90deg, transparent 40%, black 59%);
-    }
     .tag {
       font: bold 12px Arial;
       letter-spacing: 1.7px;
       text-transform: uppercase;
       color: #23675f;
-    }
-    .hero h2 {
-      font-size: 42px;
-      margin: 17px 0 8px;
     }
     .primary {
       background: #12594f;
@@ -183,10 +154,6 @@
     }
     .primary:hover {
       background: #20786d;
-    }
-    .hero p {
-      margin: 0 0 26px;
-      color: #31534e;
     }
     .grid {
       display: grid;
@@ -237,20 +204,6 @@
     .card small {
       display: block;
       margin-top: 5px;
-    }
-    .ring {
-      width: 42px;
-      height: 42px;
-      border-radius: 100%;
-      display: grid;
-      place-items: center;
-    }
-    .ring:after {
-      content: "";
-      width: 32px;
-      height: 32px;
-      background: #f8f9f6;
-      border-radius: 100%;
     }
     .muted {
       color: #627670;
@@ -354,10 +307,6 @@
       .grid {
         grid-template-columns: repeat(2, 1fr);
       }
-      .hero:before {
-        background-size: auto 82%;
-        mask-image: linear-gradient(90deg, transparent 42%, black 69%);
-      }
     }
     @media (max-width: 740px) {
       nav {
@@ -395,24 +344,6 @@
       h1 {
         font-size: 29px;
       }
-      .goal .muted {
-        display: none;
-      }
-      .hero {
-        padding: 24px 20px 116px;
-        margin-top: 15px;
-      }
-      .hero:before {
-        background-size: 100% auto;
-        mask-image: linear-gradient(transparent 45%, black 64%);
-      }
-      .hero h2 {
-        font-size: 32px;
-      }
-      .hero p {
-        margin-bottom: 17px;
-        font-size: 15px;
-      }
       .grid {
         grid-template-columns: 1fr;
         gap: 12px;
@@ -440,9 +371,6 @@
       .row {
         gap: 8px;
       }
-      .user {
-        padding: 10px;
-      }
       summary span {
         display: block;
       }
@@ -450,7 +378,10 @@
         padding-bottom: 120px;
       }
     }</style
-  ><link rel="stylesheet" href="more.css" />
+  ><link rel="stylesheet" href="more.css" /><link
+    rel="stylesheet"
+    href="path.css"
+  />
   <header>
     <nav>
       <div class="flex brand">
@@ -465,10 +396,11 @@
         >Kotoba
       </div>
       <div class="flex" id="tabs" style="height: 100%; gap: inherit"></div>
-      <div class="user">語</div>
+      <div id="hud"></div>
     </nav>
   </header>
   <main id="app"></main>
+  <dialog id="sheet" onclick="event.target === this && this.close()"></dialog>
   <script src="data.js"></script>
   <script src="biz.js"></script>
   <script src="kanjis.js"></script>
@@ -479,4 +411,6 @@
   <script src="sentences.js"></script>
   <script src="listen.js"></script>
   <script src="more.js"></script>
+  <script src="path-data.js"></script>
+  <script src="path.js"></script>
 </html>
