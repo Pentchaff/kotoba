@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Kotoba · Japonais des affaires</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f8f9f6;
+      color: #163b38;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid #e3e8e4;
+    }
+    nav,
+    main {
+      max-width: 1160px;
+      margin: auto;
+      padding: 0 28px;
+    }
+    nav,
+    .row,
+    .flex,
+    button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    nav {
+      height: 80px;
+      gap: 42px;
+    }
+    .row {
+      justify-content: space-between;
+    }
+    .brand {
+      font: bold 29px Georgia;
+      letter-spacing: -1px;
+      margin-right: 20px;
+    }
+    .brand svg {
+      width: 38px;
+      height: 38px;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #dae3df;
+      background: white;
+      border-radius: 12px;
+      padding: 13px 17px;
+    }
+    button {
+      cursor: pointer;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 600;
+      transition: 0.18s;
+    }
+    button:hover {
+      background: #edf5f0;
+      border-color: #7ca59d;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    .link,
+    nav button {
+      background: none;
+      border: none;
+      padding: 8px 0;
+      color: #60746f;
+      border-radius: 0;
+    }
+    .link {
+      color: #16665c;
+    }
+    nav button {
+      height: 100%;
+      font-size: 15px;
+      gap: 8px;
+      border-bottom: 3px solid transparent;
+      padding-top: 12px;
+    }
+    nav button.on {
+      color: #116557;
+      border-color: #16695e;
+    }
+    svg {
+      height: 20px;
+      width: 20px;
+      flex: none;
+    }
+    .user {
+      margin-left: auto;
+      border-radius: 100%;
+      background: #e0efea;
+      padding: 13px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    main {
+      padding-top: 38px;
+      padding-bottom: 100px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1,
+    h2,
+    .big {
+      font-family: Georgia, serif;
+      letter-spacing: -0.035em;
+    }
+    h1 {
+      font-size: 38px;
+    }
+    h2 {
+      font-size: 28px;
+      margin: 34px 0 18px;
+    }
+    h3 {
+      font-size: 18px;
+    }
+    small,
+    .sub,
+    p {
+      color: #5c706b;
+      line-height: 1.55;
+    }
+    p {
+      margin: 10px 0 18px;
+    }
+    small {
+      font-size: 14px;
+    }
+    .hero {
+      background: #e2efe7;
+      isolation: isolate;
+      position: relative;
+      border-radius: 23px;
+      overflow: hidden;
+      padding: 36px 40px;
+      margin-top: 24px;
+    }
+    .hero:before {
+      content: "";
+      z-index: -1;
+      position: absolute;
+      inset: 0;
+      background: url(land.svg) right bottom / auto 100% no-repeat;
+      mask-image: linear-gradient(90deg, transparent 40%, black 59%);
+    }
+    .tag {
+      font: bold 12px Arial;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+      color: #23675f;
+    }
+    .hero h2 {
+      font-size: 42px;
+      margin: 17px 0 8px;
+    }
+    .primary {
+      background: #12594f;
+      color: white;
+      border: none;
+      padding: 16px 24px;
+    }
+    .primary:hover {
+      background: #20786d;
+    }
+    .hero p {
+      margin: 0 0 26px;
+      color: #31534e;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .box {
+      background: white;
+      border: 1px solid #e0e6e1;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 3px 5px #12383103;
+    }
+    .card {
+      display: block;
+      text-align: left;
+      font-weight: 400;
+      font-size: 16px;
+    }
+    .tile {
+      border-radius: 14px;
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      font:
+        28px Georgia,
+        serif;
+      flex: none;
+    }
+    .tile svg {
+      width: 28px;
+      height: 28px;
+    }
+    .bar {
+      height: 6px;
+      border-radius: 10px;
+      background: #edf0ed;
+      overflow: hidden;
+    }
+    .bar div {
+      background: #2b8777;
+      height: 100%;
+    }
+    .card .bar {
+      margin-top: 22px;
+    }
+    .card small {
+      display: block;
+      margin-top: 5px;
+    }
+    .ring {
+      width: 42px;
+      height: 42px;
+      border-radius: 100%;
+      display: grid;
+      place-items: center;
+    }
+    .ring:after {
+      content: "";
+      width: 32px;
+      height: 32px;
+      background: #f8f9f6;
+      border-radius: 100%;
+    }
+    .muted {
+      color: #627670;
+      font-size: 14px;
+    }
+    .study {
+      max-width: 740px;
+      margin: auto;
+    }
+    .study .box {
+      padding: 32px;
+      margin-top: 20px;
+    }
+    .jp {
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+    .question {
+      text-align: center;
+      font-size: clamp(26px, 4vw, 44px);
+      margin: 30px 0;
+    }
+    .answers {
+      display: grid;
+      gap: 12px;
+    }
+    .answers button {
+      min-height: 55px;
+      font-size: 17px;
+    }
+    .good {
+      background: #e2f3eb !important;
+      border-color: #78af96;
+    }
+    .bad {
+      background: #ffede8 !important;
+      border-color: #e79883;
+    }
+    .notice {
+      padding: 18px;
+      border-radius: 14px;
+      line-height: 1.7;
+      margin: 16px 0;
+    }
+    .wrap {
+      flex-wrap: wrap;
+    }
+    input,
+    select,
+    textarea {
+      min-width: 0;
+      max-width: 100%;
+    }
+    input {
+      flex: auto;
+    }
+    select {
+      appearance: none;
+      padding-right: 36px;
+      background: white
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M2 2l6 6 6-6' stroke='%23245450' fill='none'/%3E%3C/svg%3E")
+        no-repeat right 12px center;
+    }
+    details {
+      margin-top: 12px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    summary .jp {
+      font-size: 21px;
+      margin-right: 20px;
+    }
+    .big {
+      font-size: 48px;
+    }
+    .active {
+      background: #dcece5;
+    }
+    .star {
+      font-size: 24px;
+      color: #a8611f;
+      padding: 3px 10px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 100px;
+    }
+    .foot {
+      margin-top: 30px;
+    }
+    .full {
+      width: 100%;
+    }
+    @media (max-width: 900px) {
+      nav {
+        gap: 18px;
+      }
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .hero:before {
+        background-size: auto 82%;
+        mask-image: linear-gradient(90deg, transparent 42%, black 69%);
+      }
+    }
+    @media (max-width: 740px) {
+      nav {
+        height: 65px;
+        justify-content: space-between;
+      }
+      nav,
+      main {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+      nav button {
+        flex-direction: column;
+        font-size: 12px;
+        gap: 4px;
+        padding: 7px 1px;
+        flex: 1;
+      }
+      #tabs {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 5;
+        background: white;
+        border-top: 1px solid #ddd;
+        justify-content: space-around;
+        height: auto !important;
+        padding-bottom: env(safe-area-inset-bottom);
+        gap: 0 !important;
+      }
+      main {
+        padding-top: 25px;
+      }
+      h1 {
+        font-size: 29px;
+      }
+      .goal .muted {
+        display: none;
+      }
+      .hero {
+        padding: 24px 20px 116px;
+        margin-top: 15px;
+      }
+      .hero:before {
+        background-size: 100% auto;
+        mask-image: linear-gradient(transparent 45%, black 64%);
+      }
+      .hero h2 {
+        font-size: 32px;
+      }
+      .hero p {
+        margin-bottom: 17px;
+        font-size: 15px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .box,
+      .study .box {
+        padding: 17px;
+      }
+      h2 {
+        font-size: 24px;
+        margin: 24px 0 15px;
+      }
+      .card .bar {
+        margin-top: 14px;
+      }
+      .flex {
+        gap: 9px;
+      }
+      .study .row {
+        flex-wrap: wrap;
+      }
+      .question {
+        font-size: 27px;
+      }
+      .row {
+        gap: 8px;
+      }
+      .user {
+        padding: 10px;
+      }
+      summary span {
+        display: block;
+      }
+      main {
+        padding-bottom: 120px;
+      }
+    }</style
+  ><link rel="stylesheet" href="more.css" />
+  <header>
+    <nav>
+      <div class="flex brand">
+        <svg viewBox="0 0 40 40">
+          <path fill="#ec7151" d="M1 18A20 20 0 0 1 39 18L20 34Z" />
+          <path
+            stroke="white"
+            fill="none"
+            d="M7 7L20 34 15 1M25 1L20 34 33 7"
+          />
+          <circle cx="20" cy="34" r="3" fill="#183e39" /></svg
+        >Kotoba
+      </div>
+      <div class="flex" id="tabs" style="height: 100%; gap: inherit"></div>
+      <div class="user">語</div>
+    </nav>
+  </header>
+  <main id="app"></main>
+  <script src="data.js"></script>
+  <script src="biz.js"></script>
+  <script src="kanjis.js"></script>
+  <script src="grammar.js"></script>
+  <script src="app.js"></script>
+  <script src="glosses.js"></script>
+  <script src="priority.js"></script>
+  <script src="sentences.js"></script>
+  <script src="listen.js"></script>
+  <script src="more.js"></script>
+</html>

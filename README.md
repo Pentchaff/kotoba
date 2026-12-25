@@ -1,1 +1,49 @@
-# kotoba
+# Kotoba
+
+Application statique pour apprendre le japonais professionnel en français. Elle couvre les kanjis, le keigo, le conseil en stratégie et les secteurs télécoms, médias et tech.
+
+## Lancer en local
+
+Depuis la racine du dépôt, lancez la commande suivante avec Python 3.
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+Ouvrez [Kotoba en local](http://127.0.0.1:8000/). Le lecteur audio charge des fichiers avec `fetch` et nécessite un serveur HTTP ou HTTPS.
+
+## Héberger
+
+Copiez le contenu de la racine du dépôt chez un hébergeur statique en conservant la structure des dossiers. Il n’y a ni compilation, ni clé API, ni serveur applicatif. La page d’entrée est `index.html`. Les chemins relatifs permettent aussi un hébergement dans un sous-dossier.
+
+Pour GitHub Pages, la source à sélectionner dans **Settings → Pages** est **Deploy from a branch**, branche **main**, dossier **/ (root)**. Ce réglage rend le site accessible au public.
+
+## Modifier le site
+
+| Fichiers | Contenu |
+| --- | --- |
+| `index.html`, `more.css`, `land.svg` | Structure, styles et illustration. Le CSS principal est dans la balise `style` du HTML. |
+| `app.js` | Accueil, exercices, lexique, mises en situation et sauvegarde locale |
+| `more.js` | Parcours, questions de lecture et révisions espacées |
+| `data.js`, `biz.js` | Fiches initiales et vocabulaire métier |
+| `kanjis.js`, `priority.js`, `glosses.js` | Lectures, priorités et sens des mots |
+| `grammar.js` | Exercices de keigo et explications |
+| `sentences.js` | Texte japonais, hiragana, traductions et index audio |
+| `listen.js`, `voix/` | Lecteur et pistes MP3 regroupées par fichier |
+
+Pour corriger une traduction, cherchez la phrase japonaise dans la section `sentences` de `sentences.js`. Les deux premières valeurs sont la lecture et la traduction. Conservez les champs d’attribution. Si le texte japonais change, vérifiez aussi les références dans les exercices et la section `tracks`. Chaque entrée audio indique le numéro de fichier, la position de départ en octets et la longueur en octets. Réencoder un fichier MP3 invalide ces positions.
+
+Pour ajouter un mot, ajoutez une ligne à la fin de `biz.js` avec le thème existant, le mot japonais, sa lecture en hiragana et le sens français. Gardez l’ordre des anciennes entrées, car la progression utilise des indices. Une entrée sans enregistrement utilise la synthèse vocale du navigateur si une voix japonaise est disponible.
+
+## Progression
+
+Les réponses et les favoris sont enregistrés dans le navigateur sous la clé `kotoba` de `localStorage`. Ils ne sont pas inclus dans ce dépôt. Un changement de domaine crée un espace de stockage distinct. Les modifications du dépôt ne mettent pas à jour le site d’origine.
+
+## Sources et crédits
+
+Les données et médias tiers conservent leurs licences respectives. Les indications de niveau JLPT et les fréquences sont estimatives. Certaines lectures et traductions sont automatiques.
+
+- [KANJIDIC2 et JMdict](https://www.edrdg.org/edrdg/licence.html) de l’EDRDG, données adaptées sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Voir aussi [Kanji Data](https://github.com/davidluzgouveia/kanji-data) et [JmdictFurigana](https://github.com/Doublevil/JmdictFurigana).
+- [Tatoeba](https://tatoeba.org/) pour les phrases et traductions attribuées dans l’application, sous [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/).
+- Open JTalk et voix Mei du projet MMDAgent, Nagoya Institute of Technology, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Les enregistrements ont été synthétisés, normalisés et encodés au format MP3.
+- [Crédits complémentaires](credits.txt) pour la voix et les modèles de traduction.

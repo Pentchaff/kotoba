@@ -1,0 +1,341 @@
+a {
+  color: #13675e;
+}
+h3 {
+  line-height: 1.35;
+}
+.portal {
+  padding: 21px;
+  display: block;
+  text-align: left;
+  border-radius: 18px;
+  min-width: 0;
+}
+.portal .tag {
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.portal .num {
+  font: 36px Georgia;
+  margin: 12px 0 3px;
+}
+.portal small {
+  display: block;
+  margin-bottom: 12px;
+}
+.portal .bar {
+  background: #ffffff88;
+}
+.portal:hover {
+  filter: brightness(0.97);
+}
+.kgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 9px;
+}
+.kgrid button {
+  display: block;
+  padding: 12px 5px;
+  font-size: 33px;
+  position: relative;
+}
+.kgrid small {
+  display: block;
+  font: 12px Arial;
+  color: #56726d;
+  margin-top: 6px;
+}
+.kgrid .studied {
+  background: #e2f1e8;
+}
+.kgrid .review {
+  border-color: #d07c52;
+}
+.glyph {
+  font-size: 84px;
+  width: 137px;
+  height: 137px;
+  display: grid;
+  place-content: center;
+  background: #e2efe7;
+  border-radius: 20px;
+  flex: none;
+  line-height: 1;
+}
+.kline {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 24px;
+  align-items: center;
+  margin-top: 22px;
+}
+.kana {
+  font: 600 25px serif;
+}
+.sentence {
+  font-size: 20px;
+  line-height: 1.9;
+}
+.sample {
+  padding: 16px 0;
+  border-top: 1px solid #e8ecea;
+  margin-top: 14px;
+}
+.sample:last-child {
+  padding-bottom: 0;
+}
+.sample small {
+  font-size: 12px;
+}
+.sample button {
+  padding: 7px 10px;
+}
+.pill {
+  font-size: 13px;
+  border-radius: 20px;
+  padding: 6px 11px;
+  background: #e2f1ea;
+  color: #1a6457;
+}
+.weak {
+  background: #f0f0eb;
+  color: #636858;
+}
+mark {
+  background: #ffedc6;
+  color: #63391b;
+  padding: 2px;
+  border-radius: 5px;
+}
+.khead {
+  margin: 18px 0;
+}
+.khead h2 {
+  margin: 4px 0 10px;
+}
+.mini {
+  font-size: 14px;
+  padding: 10px 13px;
+}
+.section {
+  margin: 20px 0;
+}
+.smallgap {
+  gap: 6px;
+}
+.study .sample .jp {
+  overflow-wrap: anywhere;
+}
+.study .notice {
+  overflow-wrap: anywhere;
+}
+.study .box {
+  overflow-wrap: anywhere;
+}
+.grammar {
+  font-size: 24px;
+  line-height: 1.8;
+  margin-top: 16px;
+}
+.grammar b {
+  color: #14675d;
+}
+.study details.box {
+  padding: 18px;
+}
+.study summary {
+  line-height: 1.6;
+}
+.dot {
+  display: inline-block;
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+  background: #dce6df;
+  margin-right: 4px;
+}
+.dot.done {
+  background: #268a75;
+}
+.learn {
+  border-left: 4px solid #389480;
+  padding: 2px 14px;
+  margin: 18px 0;
+  background: #f6faf7;
+}
+.learn p {
+  margin: 10px 0;
+}
+.banner {
+  background: #e0efe9;
+  padding: 20px;
+  border-radius: 16px;
+  margin: 16px 0;
+}
+.banner h3 {
+  margin-bottom: 8px;
+}
+#feedback,
+#kback {
+  scroll-margin: 100px;
+}
+button {
+  overflow-wrap: anywhere;
+}
+button.jp {
+  font-family: inherit;
+}
+.navmini {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0;
+}
+details p {
+  overflow-wrap: anywhere;
+}
+#gs select {
+  width: 100%;
+}
+.glist summary span {
+  font-size: 15px;
+  font-weight: 400;
+}
+.glist .jp {
+  display: block;
+  font-size: 21px;
+}
+.muted {
+  line-height: 1.6;
+}
+.compact {
+  max-width: 850px;
+  margin: auto;
+}
+@media (max-width: 740px) {
+  .portals {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .portal {
+    padding: 13px 15px;
+  }
+  .portal .num {
+    font-size: 23px;
+    float: right;
+    margin: 0;
+  }
+  .portal small {
+    font-size: 13px;
+    margin: 5px 0 8px;
+  }
+  .portal .tag {
+    display: inline-block;
+    margin-top: 6px;
+  }
+  .glyph {
+    font-size: 60px;
+    width: 88px;
+    height: 100px;
+  }
+  .kline {
+    gap: 13px;
+  }
+  .khead h2 {
+    font-size: 21px;
+  }
+  .kgrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .kgrid button {
+    font-size: 29px;
+  }
+  .filters select,
+  .filters input {
+    max-width: 100%;
+    flex: auto;
+  }
+  .sentence {
+    font-size: 18px;
+  }
+  .study .box {
+    margin-top: 13px;
+  }
+  .study .primary {
+    padding: 14px;
+  }
+  .kline .muted {
+    font-size: 13px;
+  }
+  .sample .flex {
+    flex-wrap: wrap;
+  }
+  .navmini button {
+    font-size: 14px;
+  }
+  .hero:before {
+    background-size: auto 55%;
+  }
+}
+.trio {
+  margin: 14px 0;
+  text-align: left;
+  line-height: 1.65;
+  letter-spacing: normal;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  border-left: 3px solid #699c90;
+  padding: 6px 0 6px 14px;
+  overflow-wrap: anywhere;
+}
+.trio .origin {
+  font-size: 20px;
+  font-weight: 500;
+}
+.trio .kanaLine {
+  font-size: 17px;
+  line-height: 1.8;
+  color: #165f58;
+  margin: 3px 0 8px;
+}
+.trio .french {
+  color: #253b38;
+}
+.trio .credit {
+  font-size: 12px;
+  color: #526964;
+  margin-top: 6px;
+}
+.sample .trio {
+  margin: 10px 0;
+}
+.playError {
+  color: #9e3524;
+  font-size: 14px;
+  padding: 10px;
+}
+.notice .trio {
+  background: #ffffff75;
+  border-radius: 0 10px 10px 0;
+  padding: 12px;
+}
+button[aria-busy="true"] {
+  font-size: 13px;
+}
+#kback,
+#gback,
+#feedback {
+  scroll-margin-bottom: 95px;
+  scroll-margin-top: 10px;
+}
+.notice + .row {
+  flex-wrap: wrap;
+}
