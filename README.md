@@ -23,6 +23,7 @@ Pour GitHub Pages, la source à sélectionner dans **Settings → Pages** est **
 | Fichiers | Contenu |
 | --- | --- |
 | `index.html`, `more.css` | Structure et styles. Le CSS principal est dans la balise `style` du HTML. |
+| `icon.svg`, `icon-180.png`, `icon-192.png` | Icône daruma : onglet, iPhone et Android |
 | `path.js`, `path.css` | Parcours, leçons, bilans, révisions, série, XP, quêtes et boutique |
 | `path-data.js` | Programme des sections et phrases d’exemple du parcours |
 | `app.js` | Exercices libres, lexique, mises en situation et sauvegarde locale |
