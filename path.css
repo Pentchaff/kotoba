@@ -940,3 +940,11 @@ rt {
     transition: none !important;
   }
 }
+
+.talkCard { margin-bottom: 12px; background: #eef7f2; }
+.talk h1 { font-size: 25px; }
+.talk .full, .talk h3 { margin-top: 16px; }
+.talkLine { padding: 14px; background: white; border: 1px solid var(--line); border-radius: 16px; margin: 12px 0; }
+.talkLine .jp { font-size: 19px; line-height: 1.65; margin-top: 6px; }
+.talk summary { color: var(--green); cursor: pointer; padding: 12px 0; font-weight: bold; }
+.talk details { overflow-wrap: anywhere; }

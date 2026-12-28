@@ -304,6 +304,7 @@ function home() {
   show(`<div class="trail">
   <section class="todayCard"><button class="plain" onclick="goalSheet()" aria-label="Changer l’objectif du jour">${daruma(full, full ? "happy" : "", 86)}</button><div><h1>${full ? "Objectif atteint !" : "Objectif du jour"}</h1><p>${full ? "Ton daruma a retrouvé ses deux yeux." : "Encore " + (G.goal - G.day.xp) + " XP pour peindre l’œil du daruma."}</p>${meter(G.day.xp, G.goal)}</div></section>
   <div class="todayRow">${B(d ? "Réviser " + d + " mot" + (d > 1 ? "s" : "") : "M’entraîner", "review()", d ? "chunky coral" : "chunky pale")}${B("Quêtes " + G.day.paid.length + "/3", "questSheet()", "chunky pale")}</div>
+  ${talkEntry()}
   <button class="sectionPick" onclick="sectionSheet()"><span class="seal" lang="ja">${s.seal}</span><span><small>Section ${P.sec + 1} · ${unitsDone(s)}/${s.units.length} unités</small><b>${s.title}</b></span><span class="chev">Changer</span></button>
   ${s.units.map((u, j) => unitHTML(s, u, j, j === cur)).join("")}
   ${cur < 0 ? `<div class="unitEnd">${daruma(true, "happy", 110)}<h2>Section terminée !</h2>${B("Choisir la suite", "sectionSheet()", "chunky")}</div>` : ""}</div>`);
@@ -815,6 +816,9 @@ function finish() {
     if (test) P.met[id] = 1;
     grade(id, !L.miss.has(id), test);
   }
+  // Une erreur sur un mot de rappel doit aussi déclencher une révision.
+  if (L.kind === "lesson")
+    for (const id of L.miss) if (!L.ids.includes(id)) grade(id, false);
   const xp = (test ? 20 : firstTime ? 10 : 5) + (clean ? 5 : 0) + (L.best >= 5 ? 3 : 0);
   if (L.kind === "lesson") P.done[L.key + "-" + L.step] = 1;
   if (test) {

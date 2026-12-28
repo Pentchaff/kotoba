@@ -56,3 +56,11 @@ Les données et médias tiers conservent leurs licences respectives. Les indicat
 - [Tatoeba](https://tatoeba.org/) pour les phrases et traductions attribuées dans l’application, sous [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/).
 - Open JTalk et voix Mei du projet MMDAgent, Nagoya Institute of Technology, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Les enregistrements ont été synthétisés, normalisés et encodés au format MP3.
 - [Crédits complémentaires](credits.txt) pour la voix et les modèles de traduction.
+
+## Small talk intelligent
+
+Depuis Parcours, ouvre « Small talk intelligent » pour t’entraîner à répondre, nuancer et relancer. La réponse orale est autoévaluée. Les choix « À reprendre » et « À l’aise » restent séparés des notes de vocabulaire. Les phrases sont lues par la synthèse vocale japonaise du navigateur lorsqu’elle est disponible.
+
+Les scènes de `smalltalk.js` alimentent aussi le lexique et la dernière section du parcours. Ajoute les nouvelles scènes à la fin, par groupes de trois pour conserver les unités de douze mots. Chaque scène contient quatre mots inédits et leurs exemples. Conserve les anciens titres, utilisés pour la sauvegarde.
+
+Lance `node tests/path.cjs` depuis la racine pour vérifier la couverture du vocabulaire, les doublons et les scènes.
