@@ -255,6 +255,10 @@ const sections = [
 sections.forEach((s, i) =>
   s.units.forEach((u, j) => {
     u.key = i + "." + j;
+    if (s.title === "Small talk intelligent") {
+      const [start, group] = talkGroups.findLast(([start]) => start <= j * 3);
+      u.title = group + " · " + (1 + j - start / 3);
+    }
     const n = Math.max(1, Math.floor(u.ids.length / 4));
     u.lessons = Array.from({ length: n }, (_, x) =>
       u.ids.slice(x * 4, x === n - 1 ? undefined : x * 4 + 4),
@@ -851,6 +855,11 @@ function finish() {
   if (r.rank) {
     const [, a, b, c] = ranks[rankOf(G.xp)];
     screens.push(`<div class="tag">Promotion</div><div class="rankSeal pop" lang="ja">${a}</div><h1>${c}</h1><p>${b} · Tu changes de grade dans l’entreprise.</p>`);
+  }
+  if (L.kind === "lesson") {
+    const scene = talks.findIndex(t => wordAt.get(t.lines[0][0]) === L.ids[0]);
+    if (scene >= 0)
+      screens.push(`<div class="tag">À toi de parler</div><h2>${talks[scene].title}</h2><p>${talks[scene].cue}</p>${B("Essayer la conversation", "leave();talkScene("+scene+")", "chunky pale full")}`);
   }
   nextScreen();
 }

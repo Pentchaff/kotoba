@@ -61,6 +61,8 @@ Les données et médias tiers conservent leurs licences respectives. Les indicat
 
 Depuis Parcours, ouvre « Small talk intelligent » pour t’entraîner à répondre, nuancer et relancer. La réponse orale est autoévaluée. Les choix « À reprendre » et « À l’aise » restent séparés des notes de vocabulaire. Les phrases sont lues par la synthèse vocale japonaise du navigateur lorsqu’elle est disponible.
 
+Les 51 conversations sont réparties en neuf thèmes. Filtre les scènes à découvrir ou à reprendre. Après une leçon de quatre mots, une invitation permet de les réutiliser directement en situation.
+
 Les scènes de `smalltalk.js` alimentent aussi le lexique et la dernière section du parcours. Ajoute les nouvelles scènes à la fin, par groupes de trois pour conserver les unités de douze mots. Chaque scène contient quatre mots inédits et leurs exemples. Conserve les anciens titres, utilisés pour la sauvegarde.
 
 Lance `node tests/path.cjs` depuis la racine pour vérifier la couverture du vocabulaire, les doublons et les scènes.
