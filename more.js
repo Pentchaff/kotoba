@@ -240,9 +240,11 @@ function detail(i) {
    })
    .join("")}${method()}</div>`);
 }
-function kStart(items) {
+let readingReturn = null;
+function kStart(items, unit = null) {
   if (!items.length) return alert("Aucun kanji dans cette sélection.");
-  nav(1);
+  readingReturn = unit;
+  nav(unit === null ? 1 : 0);
   kunits = items;
   kc = 0;
   kwrong = [];
@@ -259,10 +261,10 @@ function kQuestion() {
   if (!q.due && !P.met["k" + keyR(i, j)]) {
     P.met["k" + keyR(i, j)] = 1;
     return show(
-      `<div class="study"><div class="row"><b>Nouvelle lecture · ${kc + 1} / ${kunits.length}</b>${B("Quitter", "go(1)", "link")}</div>${bar(kc, kunits.length)}<div class="box"><div class="question">${jp(x[0])}<p>${esc(x[1])}</p></div><b>Dans ce mot, il se lit ${r[0]}.</b>${sample(i, j, h)}${B("Interroge-moi", "kQuestion()", "primary full")}</div></div>`,
+      `<div class="study"><div class="row"><b>Nouvelle lecture · ${kc + 1} / ${kunits.length}</b>${B("Quitter", readingReturn === null ? "go(1)" : "readingHome(readingReturn)", "link")}</div>${bar(kc, kunits.length)}<div class="box"><div class="question">${jp(x[0])}<p>${esc(x[1])}</p></div><b>Dans ce mot, il se lit ${r[0]}.</b>${sample(i, j, h)}${B("Interroge-moi", "kQuestion()", "primary full")}</div></div>`,
     );
   }
-  show(`<div class="study"><div class="row"><b>Kanjis · ${kc + 1} / ${kunits.length}</b>${B("Quitter", "go(1)", "link")}</div>${bar(kc, kunits.length)}
+  show(`<div class="study"><div class="row"><b>Kanjis · ${kc + 1} / ${kunits.length}</b>${B("Quitter", readingReturn === null ? "go(1)" : "readingHome(readingReturn)", "link")}</div>${bar(kc, kunits.length)}
  <div class="box"><div class="row"><span class="tag">Lecture en contexte</span><span>${dots(q.n)}</span></div><div class="question">${jp(x[0])}</div>
  <b>Lis en kana toute la partie surlignée.</b>${sample(i, j, h, true)}<form onsubmit="event.preventDefault();kCheck($('read').value)"><input id="read" placeholder="ひらがな" lang="ja" class="full" autocomplete="off"><div class="row section" id="kbuttons">${B("Je ne sais pas", "event.preventDefault();kCheck(null)", "link")}<button class="primary">Vérifier</button></div></form><div id="kback" aria-live="polite"></div></div></div>`);
 }
@@ -328,7 +330,7 @@ function kCheck(val) {
 function kNext() {
   if (++kc < kunits.length) return kQuestion();
   show(
-    `<div class="study box"><div class="tag">Kanjis</div><h2>${kc - kwrong.length} / ${kc} lectures ciblées</h2><p>Les prochaines révisions sont enregistrées.</p>${kwrong.map(([i, j]) => B(kanjis[i][0] + " · " + kanjis[i][6][j][0], "detail(" + i + ")", "link")).join("")}<div class="filters">${kwrong.length ? B("Reprendre les lectures", "kStart(kwrong)", "primary") : ""}${B("Kanjis", "kHome()")}${B("Accueil", "go(0)")}</div></div>`,
+    `<div class="study box"><div class="tag">Kanjis</div><h2>${kc - kwrong.length} / ${kc} lectures ciblées</h2><p>Les prochaines révisions sont enregistrées.</p>${kwrong.map(([i, j]) => B(kanjis[i][0] + " · " + kanjis[i][6][j][0], "detail(" + i + ")", "link")).join("")}<div class="filters">${kwrong.length ? B("Reprendre les lectures", "kStart(kwrong,readingReturn)", "primary") : ""}${readingReturn === null ? B("Kanjis", "kHome()") : B("Retour aux lectures", "readingHome(readingReturn)", "primary")}${B("Accueil", "go(0)")}</div></div>`,
   );
 }
 const groupG = [...new Set(grammar.map((g) => g[0]))];

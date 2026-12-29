@@ -954,3 +954,10 @@ rt {
 .talkGroup { border-bottom:1px solid var(--line); }
 .talkGroup > summary { padding:16px 0; }
 .talkWord { width:100%; text-align:left; justify-content:flex-start; margin-bottom:6px; line-height:1.55; }
+
+.skillLinks { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0; }
+.skillLinks button { flex-direction:column; padding:12px 4px; gap:4px; }
+.skillLinks small { font-size:12px; }
+.readingList { margin:16px 0; display:grid; gap:10px; }
+.readingStep b { font-size:17px; line-height:1.7; }
+.pairs .formulaPair[data-side="jp"] { font-size:16px; }

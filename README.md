@@ -40,7 +40,7 @@ Pour ajouter un mot, ajoutez une ligne à la fin de `biz.js` avec le thème exis
 
 ## Parcours
 
-Une leçon présente 4 mots (kanji, lecture, sens, phrase), puis les demande sous plusieurs formes. Un mot raté revient jusqu’à la bonne réponse. « J’ai deviné » le remet aussi en jeu. Un bilan de 3 erreurs au plus ouvre l’unité suivante et peut être tenté d’avance.
+Une leçon de vocabulaire présente généralement 4 mots (kanji, lecture, sens, phrase), puis les demande sous plusieurs formes. Un mot raté revient jusqu’à la bonne réponse. « J’ai deviné » le remet aussi en jeu. Un bilan de 3 erreurs au plus ouvre l’unité suivante et peut être tenté d’avance.
 
 Pour ajouter une unité, ajoutez-la à la fin d’une section dans `curriculum` (`path-data.js`). La progression est enregistrée par position : ne réordonnez pas les sections ni les unités existantes. Les mots absents de `curriculum` rejoignent les sections spécialisées selon leur thème.
 
@@ -66,3 +66,11 @@ Les 51 conversations sont réparties en neuf thèmes. Filtre les scènes à déc
 Les scènes de `smalltalk.js` alimentent aussi le lexique et la dernière section du parcours. Ajoute les nouvelles scènes à la fin, par groupes de trois pour conserver les unités de douze mots. Chaque scène contient quatre mots inédits et leurs exemples. Conserve les anciens titres, utilisés pour la sauvegarde.
 
 Lance `node tests/path.cjs` depuis la racine pour vérifier la couverture du vocabulaire, les doublons et les scènes.
+
+## Keigo et kanjis dans le parcours
+
+Depuis le parcours, « Keigo » ouvre les 12 unités de « Keigo en situation ». Chaque leçon compare cinq intentions pour une même action. Les 76 premières fiches restent dans « Keigo approfondi ». Les 180 suivantes sont rangées par groupes de cinq dans `grammar.js`. Leurs indices sont partagés avec les exercices libres. Conserver cet ordre.
+
+« Kanjis » ouvre les unités de 12 caractères. Chaque leçon travaille jusqu’à quatre lectures essentielles dans des mots en contexte. La sélection reprend la première lecture, celles qui atteignent 10 % des occurrences du caractère et les exceptions de `priority.js`. Les autres restent accessibles en entraînement libre. Les révisions et le niveau de maîtrise sont partagés avec cet entraînement. Une lecture travaillée peut encore nécessiter des révisions.
+
+Après une leçon, une séance facultative peut reprendre les caractères rencontrés si des lectures sont dues ou inédites. Les leçons de conversation conservent leur mise en situation orale. La construction de ces parcours se trouve dans `skills-path.js`. Lancer `node tests/path.cjs` pour vérifier leur couverture et simuler la reprise d’une sauvegarde.

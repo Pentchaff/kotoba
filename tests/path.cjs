@@ -3,11 +3,18 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const elements = {};
 const context = vm.createContext({
-  assert: require("node:assert/strict"), console, localStorage: {},
+  assert: require("node:assert/strict"), console, localStorage: {kotoba:JSON.stringify({
+    path:{done:{"13.0-0":1},sec:13},
+    readings:{"人:ひと":{n:3,due:1,turn:0}},
+  })},
   window: { addEventListener() {}, scrollTo() {} },
   document: {
     addEventListener() {}, querySelector() { return null; },
-    getElementById(id) { return elements[id] ??= {}; },
+    body: {classList:{add(){},remove(){}}},
+    getElementById(id) {
+      if (id === "say") return null;
+      return elements[id] ??= {style:{},scrollIntoView(){}};
+    },
   },
 });
 for (const [, file] of fs.readFileSync("index.html","utf8").matchAll(/<script src="([^"]+)"/g))
@@ -18,6 +25,63 @@ vm.runInContext(`
   assert.equal(wordAt.size, data.length, "Duplicate Japanese word");
   for (const {i,a} of data) assert(ids.includes("w"+i), "Missing: "+a[0]);
   for (const word of planned) assert(wordAt.has(word), "Unknown: "+word);
+  // New sections must not change the keys used in prior saves.
+  assert.equal(sections[13].title, "Small talk intelligent");
+  assert.equal(sections[3].title, "Keigo approfondi");
+  assert.equal(P.done["13.0-0"],1);
+  assert(did(sections[13].units[0],0));
+  assert.equal(rec(0,0).n,3);
+  assert.equal(ids.filter(id => id.startsWith("g")).length, grammar.length);
+  grammar.forEach((g,i) => {
+    assert(ids.includes("g"+i));
+    assert(sentences[g[3]]);
+  });
+  openKeigo();
+  assert.equal(P.sec,14);
+  assert.equal(keigoActions.units.length,12);
+  G.sound = false;
+  for (const u of keigoActions.units) {
+    assert.equal(u.lessons.length,3);
+    for (const [step, family] of u.lessons.entries()) {
+      assert.equal(family.length,5);
+      assert.equal(new Set(family.map(id => grammar[+id.slice(1)][0])).size,5);
+      lesson(u.key,step);
+      for (const id of family) {
+        assert(L.q.some(q=>q.id===id && q.t==="intro"));
+        assert(L.q.some(q=>q.id===id && q.t==="fj"));
+        const options = [item(id), ...decoys(item(id))];
+        assert.equal(new Set(options.map(o=>o.jp)).size,4);
+        assert.equal(new Set(options.map(o=>o.fr)).size,4);
+        assert(options.every(o=>family.includes(o.id)));
+      }
+    }
+    unitTest(u.key);
+    assert.equal(L.q.length,15);
+  }
+  leave();
+  const readings = readingUnits.flat();
+  assert.equal(new Set(readings.map(([i,j]) => keyR(i,j))).size,readings.length);
+  assert.equal(new Set(readings.map(([i]) => i)).size,kanjis.length);
+  for (const [i,j] of readings) {
+    assert(essential(i,j));
+    assert(kanjis[i][6][j][2].length);
+  }
+  readingHome(0);
+  assert($("app").innerHTML.includes("startReadingUnit(0,0)"));
+  startReadingUnit(0,0);
+  assert.equal(kunits.length,4);
+  assert.equal(readingReturn,0);
+  kCheck(null);
+  assert.equal(rec(0,0).n,0);
+  assert(rec(0,0).due > Date.now());
+  rec(0,0).due = Date.now()-1;
+  assert.deepEqual(pendingReadings(readingPath)[0],[0,0]);
+  reviewReadings(0);
+  kCheck(kanjis[0][6][0][2][rec(0,0).turn % kanjis[0][6][0][2].length][1]);
+  assert.equal(rec(0,0).n,1);
+  assert(!dueR(0,0));
+  assert(lessonReadings(sections[0].units[0].ids).length);
+  console.log(grammar.length+" keigo, "+kanjis.length+" kanjis, "+readings.length+" priority readings.");
   talkPath();
   assert.equal(sections[P.sec].units.flatMap(u=>u.ids).length,talks.length*4);
   assert.equal(new Set(talks.map(t=>t.title)).size,talks.length);

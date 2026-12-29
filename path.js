@@ -251,6 +251,7 @@ const sections = [
       ),
     ),
   })),
+  keigoActions,
 ];
 sections.forEach((s, i) =>
   s.units.forEach((u, j) => {
@@ -259,9 +260,10 @@ sections.forEach((s, i) =>
       const [start, group] = talkGroups.findLast(([start]) => start <= j * 3);
       u.title = group + " · " + (1 + j - start / 3);
     }
-    const n = Math.max(1, Math.floor(u.ids.length / 4));
+    const size = s === keigoActions ? 5 : 4;
+    const n = Math.max(1, Math.floor(u.ids.length / size));
     u.lessons = Array.from({ length: n }, (_, x) =>
-      u.ids.slice(x * 4, x === n - 1 ? undefined : x * 4 + 4),
+      u.ids.slice(x * size, x === n - 1 ? undefined : (x+1)*size),
     );
   }),
 );
@@ -308,6 +310,7 @@ function home() {
   show(`<div class="trail">
   <section class="todayCard"><button class="plain" onclick="goalSheet()" aria-label="Changer l’objectif du jour">${daruma(full, full ? "happy" : "", 86)}</button><div><h1>${full ? "Objectif atteint !" : "Objectif du jour"}</h1><p>${full ? "Ton daruma a retrouvé ses deux yeux." : "Encore " + (G.goal - G.day.xp) + " XP pour peindre l’œil du daruma."}</p>${meter(G.day.xp, G.goal)}</div></section>
   <div class="todayRow">${B(d ? "Réviser " + d + " mot" + (d > 1 ? "s" : "") : "M’entraîner", "review()", d ? "chunky coral" : "chunky pale")}${B("Quêtes " + G.day.paid.length + "/3", "questSheet()", "chunky pale")}</div>
+  ${skillsEntry()}
   ${talkEntry()}
   <button class="sectionPick" onclick="sectionSheet()"><span class="seal" lang="ja">${s.seal}</span><span><small>Section ${P.sec + 1} · ${unitsDone(s)}/${s.units.length} unités</small><b>${s.title}</b></span><span class="chev">Changer</span></button>
   ${s.units.map((u, j) => unitHTML(s, u, j, j === cur)).join("")}
@@ -481,6 +484,7 @@ function clash(a, b) {
 }
 // Des leurres crédibles : même thème, kanji commun, même longueur, mots déjà vus.
 function decoys(it, n = 3) {
+  if (actionFormula(it.id)) return actionChoices(it.id,n);
   const near = it.topic === "g" ? grammar.slice(0, 76).map((_, i) => "g" + i) : data.map((o) => "w" + o.i);
   const pool = near
     .filter((id) => id !== it.id)
@@ -520,7 +524,8 @@ function lookalikes(ms, n) {
 }
 const canKana = (it) => it.kana && moras(it.kana).length >= 2 && moras(it.kana).length <= 8;
 const canHear = (it) => !!tracks[it.jp] || it.topic !== "g";
-const canGap = (it) => it.ex && it.ex.includes(it.jp) && it.ex !== it.jp && sentences[it.ex];
+// A blank alone cannot distinguish a polite instruction from an indirect request.
+const canGap = (it) => !actionFormula(it.id) && it.ex && it.ex.includes(it.jp) && it.ex !== it.jp && sentences[it.ex];
 function wordsOf(s) {
   if (!window.Intl?.Segmenter) return [];
   return [...new Intl.Segmenter("ja", { granularity: "word" }).segment(s)]
@@ -647,6 +652,7 @@ function draw() {
   const trap = it.trap && !toFr ? [{ jp: it.trap, kana: "" }] : [];
   const opts = shuffle([it, ...trap, ...decoys(it, 3 - trap.length)]);
   L.answer = opts.indexOf(it);
+  L.choices = opts;
   const ask = {
     jf: ["Que veut dire…", `<div class="asked">${word(it)}${sayBtn()}</div>`],
     lis: ["Qu’est-ce que tu entends ?", `<div class="asked">${sayBtn(true)}</div>`],
@@ -706,7 +712,7 @@ function drawPut() {
 function drawPairs(q) {
   L.pair = { sel: null, left: q.ids.length, bad: false };
   const col = (side) =>
-    shuffle(q.ids).map((id) => `<button data-id="${id}" data-side="${side}" onclick="tapPair(this)">${side === "jp" ? rb(item(id)) : item(id).fr}</button>`).join("");
+    shuffle(q.ids).map((id) => `<button class="${actionFormula(id) ? "formulaPair" : ""}" data-id="${id}" data-side="${side}" onclick="tapPair(this)">${side === "jp" ? rb(item(id)) : actionFormula(id) ? grammar[+id.slice(1)][0] : item(id).fr}</button>`).join("");
   frame(`<h1>Relie les paires</h1><div class="pairs"><div>${col("jp")}</div><div>${col("fr")}</div></div>`, "");
 }
 function tapPair(b) {
@@ -774,13 +780,19 @@ function judge(ok, btn) {
       : L.lives === undefined
         ? "Pas encore. Ce mot revient dans la séance."
         : "Pas encore";
+  const contrast = !ok && btn && it && actionFormula(it.id)
+    ? L.choices[Array.from(document.querySelectorAll(".opts button")).indexOf(btn)]
+    : null;
+  const feedback = contrast
+    ? `<p>Ton choix · ${grammar[+contrast.id.slice(1)][0]}<br>Intention attendue · ${grammar[+it.id.slice(1)][0]}</p>`
+    : "";
   const told = pairs
     ? ""
     : q.t === "build"
       ? fullSentence(it.ex)
       : `<div class="told">${rb(it)}<span>${it.fr}</span></div>${q.t === "gap" ? fullSentence(it.ex) : ""}`;
   $("foot").className = "playFoot " + (ok ? "yes" : "nope");
-  $("foot").innerHTML = `<div aria-live="polite"><b class="verdict">${title}</b>${told}</div>${B("Continuer", "advance(" + ok + ")", "chunky full " + (ok ? "" : "coral"))}${pickable ? B("J’ai deviné, repose-moi la question", "guess()", "link full") : ""}`;
+  $("foot").innerHTML = `<div aria-live="polite"><b class="verdict">${title}</b>${told}${feedback}</div>${B("Continuer", "advance(" + ok + ")", "chunky full " + (ok ? "" : "coral"))}${pickable ? B("J’ai deviné, repose-moi la question", "guess()", "link full") : ""}`;
   if (it && q.t !== "jf" && q.t !== "lis" && q.t !== "build" && $("foot")) {
     const v = document.createElement("button");
     v.hidden = true;
@@ -858,6 +870,8 @@ function finish() {
   }
   if (L.kind === "lesson") {
     const scene = talks.findIndex(t => wordAt.get(t.lines[0][0]) === L.ids[0]);
+    if (scene < 0 && lessonReadings(L.ids).length)
+      screens.push(`<div class="tag">Kanjis de la leçon</div><h2>À toi de lire</h2><p>Retrouve ces caractères dans de nouvelles phrases.</p>${B("Travailler les lectures", "readAfterLesson()", "chunky pale full")}`);
     if (scene >= 0)
       screens.push(`<div class="tag">À toi de parler</div><h2>${talks[scene].title}</h2><p>${talks[scene].cue}</p>${B("Essayer la conversation", "leave();talkScene("+scene+")", "chunky pale full")}`);
   }
