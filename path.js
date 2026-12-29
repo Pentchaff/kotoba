@@ -290,6 +290,7 @@ function grade(id, clean, tested) {
   r.n++;
   r.ok += +clean;
   if (!clean) {
+    recallResult(id,false);
     r.level = 0;
     r.next = Date.now() + delays[0] * 86400000;
   } else if (fresh || r.next <= Date.now()) {
@@ -310,6 +311,7 @@ function home() {
   show(`<div class="trail">
   <section class="todayCard"><button class="plain" onclick="goalSheet()" aria-label="Changer l’objectif du jour">${daruma(full, full ? "happy" : "", 86)}</button><div><h1>${full ? "Objectif atteint !" : "Objectif du jour"}</h1><p>${full ? "Ton daruma a retrouvé ses deux yeux." : "Encore " + (G.goal - G.day.xp) + " XP pour peindre l’œil du daruma."}</p>${meter(G.day.xp, G.goal)}</div></section>
   <div class="todayRow">${B(d ? "Réviser " + d + " mot" + (d > 1 ? "s" : "") : "M’entraîner", "review()", d ? "chunky coral" : "chunky pale")}${B("Quêtes " + G.day.paid.length + "/3", "questSheet()", "chunky pale")}</div>
+  ${coachingEntry()}
   ${skillsEntry()}
   ${talkEntry()}
   <button class="sectionPick" onclick="sectionSheet()"><span class="seal" lang="ja">${s.seal}</span><span><small>Section ${P.sec + 1} · ${unitsDone(s)}/${s.units.length} unités</small><b>${s.title}</b></span><span class="chev">Changer</span></button>
@@ -573,7 +575,7 @@ function lesson(key, st) {
   const old = shuffle(seenIds().filter((id) => P.met[id] && !ids.includes(id)))
     .sort((a, b) => memo(a).level - memo(b).level)
     .slice(0, 2)
-    .map((id) => ({ t: pick(hardTypes(item(id))), id }));
+    .map((id) => ({ t: exerciseFor(id), id }));
   q.push({ t: "pairs", ids: ids.slice(0, 5) }, ...spread([...second, ...old]));
   const b = shuffle(ids).find((id) => canBuild(item(id)));
   if (b) q.push({ t: "build", id: b });
@@ -587,7 +589,7 @@ function unitTest(key) {
     title: "Bilan · " + u.title,
     key,
     ids: u.ids,
-    q: shuffle(u.ids).map((id) => ({ t: pick(hardTypes(item(id))), id, bare: true })),
+    q: shuffle(u.ids).map((id) => ({ t: exerciseFor(id), id, bare: true })),
     lives: 3,
   });
 }
@@ -603,7 +605,7 @@ function review() {
   // Un mot croisé seulement dans un ancien quiz est présenté avant d’être demandé.
   const q = ids.flatMap((id) => [
     ...(P.met[id] ? [] : [{ t: "intro", id }]),
-    { t: P.met[id] ? pick(hardTypes(item(id))) : "jf", id },
+    { t: P.met[id] ? exerciseFor(id) : "jf", id },
   ]);
   const fresh = ids.filter((id) => !P.met[id]);
   q.push(...fresh.map((id) => ({ t: "fj", id })));
@@ -644,6 +646,7 @@ function draw() {
   L.voice = it.jp;
   L.answer = null;
   if (q.t === "intro") return drawIntro(it);
+  if (q.t === "write") return writePrompt(it);
   if (q.t === "kana" || q.t === "build") return drawTiles(q, it);
   // La première fois, la lecture accompagne le mot. Elle disparaît ensuite.
   const help = !q.bare && memo(it.id).level < 2;
@@ -812,8 +815,12 @@ function guess() {
 }
 function advance(ok) {
   const q = L.q.shift();
+  if (q.t === "write") {
+    if (!ok) recallResult(q.id,false);
+    else if (!q.assisted && !L.miss.has(q.id)) (L.produced ??= new Set()).add(q.id);
+  }
   if (!ok && L.lives === undefined && q.t !== "pairs")
-    L.q.push({ ...q, t: q.t === "lis" ? "jf" : q.t });
+    L.q.push({ ...q, t: ["lis","write"].includes(q.t) ? "jf" : q.t });
   if (L.lives < 0) return failTest();
   draw();
 }
@@ -831,6 +838,11 @@ function finish() {
   for (const id of L.ids) {
     if (test) P.met[id] = 1;
     grade(id, !L.miss.has(id), test);
+  }
+  for (const id of L.produced || []) {
+    if (L.miss.has(id)) continue;
+    if (!L.ids.includes(id)) grade(id,true,false);
+    recallResult(id,true);
   }
   // Une erreur sur un mot de rappel doit aussi déclencher une révision.
   if (L.kind === "lesson")
@@ -895,7 +907,7 @@ function gameStats() {
     nx = ranks[i + 1],
     w = Array.from({ length: 7 }, (_, d) => shiftDay(d - 6)),
     top = Math.max(G.goal, ...w.map((d) => G.days[d] || 0));
-  return `<div class="gameStats"><section class="box rankBox"><div class="rankSeal" lang="ja">${a}</div><div><h2>${c}</h2><p>${b} · ${G.xp} XP au total</p>${nx ? meter(G.xp - from, nx[0] - from) + `<small>Prochain grade : ${nx[1]}, ${nx[3].toLowerCase()}</small>` : "<small>Tu es au sommet.</small>"}</div></section><section class="box"><h3>XP des 7 derniers jours</h3><div class="weekBars">${w.map((d) => `<div><b>${G.days[d] || ""}</b><i style="height:${(80 * (G.days[d] || 0)) / top}px"></i><small>${new Date(d + "T12:00").toLocaleDateString("fr-FR", { weekday: "short" }).slice(0, 3)}</small></div>`).join("")}</div><p>${G.streak} jour${G.streak > 1 ? "s" : ""} de série · record ${G.best} · ${seenIds().length} mots et formules travaillés</p></section></div>`;
+  return `${masteryPanel()}<div class="gameStats"><section class="box rankBox"><div class="rankSeal" lang="ja">${a}</div><div><h2>${c}</h2><p>${b} · ${G.xp} XP au total</p>${nx ? meter(G.xp - from, nx[0] - from) + `<small>Prochain grade : ${nx[1]}, ${nx[3].toLowerCase()}</small>` : "<small>Tu es au sommet.</small>"}</div></section><section class="box"><h3>XP des 7 derniers jours</h3><div class="weekBars">${w.map((d) => `<div><b>${G.days[d] || ""}</b><i style="height:${(80 * (G.days[d] || 0)) / top}px"></i><small>${new Date(d + "T12:00").toLocaleDateString("fr-FR", { weekday: "short" }).slice(0, 3)}</small></div>`).join("")}</div><p>${G.streak} jour${G.streak > 1 ? "s" : ""} de série · record ${G.best} · ${seenIds().length} mots et formules travaillés</p></section></div>`;
 }
 go(0);
 save();

@@ -3,17 +3,18 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const elements = {};
 const context = vm.createContext({
-  assert: require("node:assert/strict"), console, localStorage: {kotoba:JSON.stringify({
+  navigator: {}, assert: require("node:assert/strict"), console, localStorage: {kotoba:JSON.stringify({
     path:{done:{"13.0-0":1},sec:13},
     readings:{"人:ひと":{n:3,due:1,turn:0}},
   })},
   window: { addEventListener() {}, scrollTo() {} },
   document: {
+    querySelectorAll(){return [];},createElement(){return {dataset:{}};},
     addEventListener() {}, querySelector() { return null; },
     body: {classList:{add(){},remove(){}}},
     getElementById(id) {
       if (id === "say") return null;
-      return elements[id] ??= {style:{},scrollIntoView(){}};
+      return elements[id] ??= {style:{},scrollIntoView(){},append(){},querySelector(){return {focus(){}};}};
     },
   },
 });
@@ -113,4 +114,82 @@ vm.runInContext(`
   assert.equal(talkCount(),talks.length-1);
   assert.equal(JSON.parse(localStorage.kotoba).talks[talks[0].title],"retry");
   console.log(data.length+" unique words covered, "+talks.length+" conversations checked.");
+  // Placement and exams should never mark units complete or award XP.
+  const prior = JSON.stringify(P.done), xpBefore = G.xp;
+  assert.equal(assessments.length,5);
+  for (const [index,[title,brief,rows]] of assessments.entries()) {
+    startAssessment(index);
+    assert($("app").innerHTML.includes(title));
+    for (const [j,[word,,phrase]] of rows.entries()) {
+      const id = assessmentId(word);
+      assert(id && item(id).jp===word);
+      if (!index) assert.equal(domainOf(id),j%4);
+      else assert(phrase.includes("___") && examNotes[index][j].every(Boolean));
+      $("production").value = "  "+word+"。";
+      assessAnswer(index>0 && j===0);
+    }
+    assert.equal(attempt,null);
+    assert.equal(coach.results[index].total,index===0?12:4);
+    if (index) assert($("app").innerHTML.includes("Examen validé"));
+  }
+  assert.deepEqual(coach.results[0].scores,[3,3,3,3]);
+  assert.equal(JSON.stringify(P.done),prior);
+  assert.equal(G.xp,xpBefore);
+  assert.equal(JSON.parse(localStorage.kotoba).coach.results[1].total,4);
+  assert(accepts(item(assessmentId("議事録")),"ギジロク"));
+  assert(!accepts(item(assessmentId("議事録")),"議事"));
+  assert(!accepts(item(assessmentId("議事録")),"。"));
+  const target=assessmentId("議事録");
+  assert.equal(exerciseFor(target),"write");
+  assert.equal(mastery(target),2);
+  const first=coach.recall[target].first;
+  memo(target).level=3;
+  memo(target).next=first+10*86400000;
+  recallResult(target,true,first+6*86400000);
+  assert.equal(mastery(target,first+6*86400000),2);
+  recallResult(target,true,first+7*86400000);
+  assert.equal(mastery(target,first+7*86400000),3);
+  assert.equal(mastery(target,first+11*86400000),2);
+  grade(target,false,false);
+  assert.equal(exerciseFor(target),"jf");
+  assert.equal(mastery(target),1);
+  studyErrors(1);
+  assert.deepEqual(L.ids,[assessmentId("市場規模")]);
+  assert(L.q.at(-1).assisted);
+  leave();
+  coachHome();
+  assert($("app").innerHTML.includes("12/12"));
+  stats();
+  assert($("app").innerHTML.includes("Durables"));
+  // Simulate the actual write, judge, correction and finish flow.
+  speak = () => {};
+  function startWrite(id) {
+    begin({kind:"review",ids:[id],q:[{t:"write",id}],title:"Test"});
+    assert($("app").innerHTML.includes("submitProduction(false)"));
+  }
+  startWrite(target);
+  $("production").value="ぎじろく";
+  submitProduction(false);
+  assert.equal(L.right,1);
+  advance(true);
+  assert.equal(mastery(target),1); // early retry after a miss
+  leave();
+  startWrite(target);
+  submitProduction(true);
+  advance(false);
+  assert.equal(L.q[0].t,"jf");
+  assert(!coach.recall[target]);
+  leave();
+  startAssessment(1);
+  for (let i=0;i<5;i++) assessAnswer(true);
+  assert($("app").innerHTML.includes("À reprendre"));
+  startAssessment(0);
+  diagnostic.forEach(([word],i)=>{
+    $("production").value=word;
+    assessAnswer(i%4===1);
+  });
+  assert($("app").innerHTML.includes("recommendedSection(1)"));
+  recommendedSection(1);
+  assert.equal(sections[P.sec].title,"Télécoms");
+  console.log("Placement, 4 exams, writing, retry and spaced recall checked.");
 `,context);

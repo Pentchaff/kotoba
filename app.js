@@ -258,6 +258,7 @@ function discover(i) {
 }
 function guessed(b) {
   let r = record(queue[k].i);
+  recallResult("w"+queue[k].i,false);
   r.ok--;
   r.level = 0;
   r.next = Date.now() + delays[0] * 86400000;
@@ -292,7 +293,10 @@ function answer(v, b) {
             }[a[0]] || []
           : []),
       ].some((x) => normalize(v) === normalize(x));
-  if (!ok) wrong.push(queue[k]);
+  if (!ok) {
+    recallResult("w"+i,false);
+    wrong.push(queue[k]);
+  }
   let r = record(i);
   r.n++;
   r.ok += +ok;

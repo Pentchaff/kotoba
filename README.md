@@ -74,3 +74,11 @@ Depuis le parcours, « Keigo » ouvre les 12 unités de « Keigo en situation »
 « Kanjis » ouvre les unités de 12 caractères. Chaque leçon travaille jusqu’à quatre lectures essentielles dans des mots en contexte. La sélection reprend la première lecture, celles qui atteignent 10 % des occurrences du caractère et les exceptions de `priority.js`. Les autres restent accessibles en entraînement libre. Les révisions et le niveau de maîtrise sont partagés avec cet entraînement. Une lecture travaillée peut encore nécessiter des révisions.
 
 Après une leçon, une séance facultative peut reprendre les caractères rencontrés si des lectures sont dues ou inédites. Les leçons de conversation conservent leur mise en situation orale. La construction de ces parcours se trouve dans `skills-path.js`. Lancer `node tests/path.cjs` pour vérifier leur couverture et simuler la reprise d’une sauvegarde.
+
+## Positionnement et production écrite
+
+Depuis le parcours, « Évaluer mon niveau » ouvre un diagnostic de douze questions et quatre examens de cinq extraits professionnels à compléter. Chaque examen est validé en interne à partir de quatre bonnes réponses. La correction compare la réponse aux termes attendus, aux lectures disponibles et aux variantes définies dans `coaching.js`. Elle ne juge pas une rédaction libre.
+
+Un score de 3/3 dans un domaine accélère le passage à la saisie sans choix. Le niveau de chaque fiche affine ensuite le format des rappels et des bilans. Après une erreur, le prochain rappel est guidé. Les évaluations alimentent les révisions sans donner d’XP ni valider d’unité. Seule la dernière tentative terminée de chaque évaluation est conservée dans `state.coach.results`, sans enregistrer le texte saisi.
+
+La vue Progression classe les mots et formules ayant déjà au moins une réussite. Les anciennes réussites comptent comme reconnaissance. Une réponse saisie sans aide permet de passer en production. Pour la maîtrise durable, deux productions doivent être espacées d’au moins sept jours, avec un niveau de révision de 3 ou plus et une échéance future. Les reprises guidées ne valident pas la production. Les résultats de lecture des kanjis restent séparés.

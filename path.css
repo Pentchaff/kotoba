@@ -961,3 +961,11 @@ rt {
 .readingList { margin:16px 0; display:grid; gap:10px; }
 .readingStep b { font-size:17px; line-height:1.7; }
 .pairs .formulaPair[data-side="jp"] { font-size:16px; }
+
+.writeForm { display:grid; gap:14px; margin-top:22px; }
+.writeForm input { width:100%; min-width:0; font-size:20px; }
+.evidence { margin:16px 0; }
+.evidence > div { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; text-align:center; }
+.evidence span { background:#eef7f2; border-radius:12px; padding:12px 0; font-size:13px; }
+.evidence span b { display:block; font-size:24px; color:var(--green); }
+.evidence summary { cursor:pointer; margin-bottom:16px; }
